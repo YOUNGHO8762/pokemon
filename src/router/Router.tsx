@@ -1,12 +1,12 @@
 import { createBrowserRouter } from 'react-router';
-import Error from '@/pages/Error';
+import ErrorPage from '@/pages/Error';
 import Detail from '@/pages/Detail';
 import Pokemons from '@/pages/Pokemons';
 
 const router = createBrowserRouter([
   {
     path: '/',
-    errorElement: <Error />,
+    errorElement: <ErrorPage />,
     children: [
       {
         index: true,

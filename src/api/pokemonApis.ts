@@ -1,25 +1,14 @@
 import { httpClient } from '@/api/httpClient';
 import { POKEMON } from '@/api/endpoints';
-import { POKEMON_PAGE_SIZE } from '@/constants';
-import {
-  Pokemon,
-  PokemonSchema,
-  PokemonsSchema,
-  Pokemons,
-} from '@/schemas/pokemonSchema';
+import type { Pokemon, Pokemons } from '@/types/pokemon';
 
-export const fetchPokemons = (
-  offset: number,
-  limit = POKEMON_PAGE_SIZE,
-): Promise<Pokemons> => {
-  return httpClient.getAndValidate<Pokemons>(POKEMON, PokemonsSchema, {
-    params: { limit, offset },
-  });
-};
+interface FetchPokemonsParams {
+  offset: number;
+  limit: number;
+}
 
-export const fetchPokemon = async (name: string): Promise<Pokemon> => {
-  return httpClient.getAndValidate<Pokemon>(
-    `${POKEMON}/${name}`,
-    PokemonSchema,
-  );
-};
+export const fetchPokemons = (params: FetchPokemonsParams): Promise<Pokemons> =>
+  httpClient.get<Pokemons>(POKEMON, { params });
+
+export const fetchPokemon = (name: string): Promise<Pokemon> =>
+  httpClient.get<Pokemon>(`${POKEMON}/${name}`);

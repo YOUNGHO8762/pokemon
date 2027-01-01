@@ -1,51 +1,41 @@
+import { Suspense } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
+import { ArrowLeft } from 'lucide-react';
 import {
-  NavigationType,
-  useParams,
-  useLocation,
-  useNavigate,
-} from 'react-router';
-import { useNavigationCallback } from '@/hooks/useNavigationCallback';
-import { usePokemon } from '@/hooks/usePokemon';
-import { saveScrollPosition } from '@/lib/scrollRestore';
-import { SCROLL_RESTORE_KEY } from '@/constants';
+  PokemonDetail,
+  PokemonDetailSkeleton,
+} from '@/components/PokemonDetail';
+import { Button } from '@/components/ui/button';
+import { NotFoundError } from '@/lib/notFoundError';
+
+const POKEMON_NAME_PATTERN = /^[a-z0-9-]+$/i;
 
 const Detail = () => {
   const { name } = useParams();
+  const { state: listPosition } = useLocation();
 
-  if (!name) {
-    throw new Error('No Pokémon name provided');
+  if (!name || !POKEMON_NAME_PATTERN.test(name)) {
+    throw new NotFoundError();
   }
 
-  const pokemon = usePokemon(name);
-  const { state: scrollY } = useLocation();
-  const saveScrollForRestore = () =>
-    saveScrollPosition(SCROLL_RESTORE_KEY, scrollY);
-
-  useNavigationCallback(saveScrollForRestore, NavigationType.Pop);
-  const navigate = useNavigate();
-
-  const handleBackToList = () => {
-    saveScrollForRestore();
-    navigate('/');
-  };
-
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-100">
-      <h1 className="mb-4 text-2xl font-bold">{pokemon.name}</h1>
-      <img
-        src={pokemon.sprites.front_default}
-        alt=""
-        className="mb-4 size-40"
-      />
-      <p>키: {pokemon.height}</p>
-      <p>몸무게: {pokemon.weight}</p>
-      <button
-        onClick={handleBackToList}
-        className="mt-4 rounded bg-blue-500 px-4 py-2 text-white"
-      >
-        목록으로
-      </button>
-    </div>
+    <main className="min-h-dvh bg-gray-100 p-[16px] sm:py-[32px]">
+      <div className="mx-auto w-full max-w-md lg:max-w-4xl">
+        <Button
+          asChild
+          variant="ghost"
+          className="-ml-2 h-11 px-2 hover:bg-gray-200 sm:h-9"
+        >
+          <Link to="/" state={listPosition}>
+            <ArrowLeft aria-hidden />
+            목록으로
+          </Link>
+        </Button>
+        <Suspense key={name} fallback={<PokemonDetailSkeleton />}>
+          <PokemonDetail name={name} />
+        </Suspense>
+      </div>
+    </main>
   );
 };
 

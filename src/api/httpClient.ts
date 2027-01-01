@@ -1,5 +1,7 @@
-import axios, { AxiosRequestConfig, CreateAxiosDefaults } from 'axios';
-import { ZodSchema } from 'zod';
+import axios, {
+  type AxiosRequestConfig,
+  type CreateAxiosDefaults,
+} from 'axios';
 
 class HttpClient {
   private instance;
@@ -10,21 +12,6 @@ class HttpClient {
 
   public async get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
     const { data } = await this.instance.get<T>(url, config);
-    return data;
-  }
-
-  public async getAndValidate<T>(
-    url: string,
-    schema: ZodSchema<T>,
-    config?: AxiosRequestConfig,
-  ): Promise<T> {
-    const response = await this.get<T>(url, config);
-    const { success, data } = schema.safeParse(response);
-
-    if (!success) {
-      throw new Error('Invalid response from server');
-    }
-
     return data;
   }
 }
